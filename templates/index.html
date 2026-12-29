@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Music Generation Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <h1>AI Music Generation Studio</h1>
+            <p class="subtitle">Train an LSTM sequence model on MIDI compositions, generate new melodies, and play or export MIDI &amp; WAV audio.</p>
+        </header>
+
+        <section class="grid">
+            <div class="card controls-card">
+                <h2>1. Dataset &amp; Training</h2>
+                <div class="dataset-summary">
+                    {% for style, files in dataset.items() %}
+                    <div class="dataset-pill">
+                        <strong>{{ style|capitalize }}:</strong> {{ files|length }} MIDI tracks
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="genre-select">Music Style</label>
+                        <select id="genre-select">
+                            <option value="classical" selected>Classical</option>
+                            <option value="jazz">Jazz</option>
+                            <option value="all">All Styles (Mixed)</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="epochs-input">Training Epochs: <span id="epochs-val">18</span></label>
+                        <input id="epochs-input" type="range" min="5" max="40" value="18">
+                    </div>
+                </div>
+
+                <button id="train-btn" class="secondary-action-btn" type="button">Train LSTM Model</button>
+
+                <div id="train-stats" class="stats-box muted">
+                    Model ready. Click "Train LSTM Model" to see epoch-by-epoch loss reduction.
+                </div>
+                <svg id="loss-chart" class="loss-chart" viewBox="0 0 360 110" aria-label="Training Loss Chart"></svg>
+            </div>
+
+            <div class="card generate-card">
+                <h2>2. Generate Composition</h2>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="length-input">Notes to Generate: <span id="length-val">32</span></label>
+                        <input id="length-input" type="range" min="16" max="64" step="4" value="32">
+                    </div>
+
+                    <div class="field">
+                        <label for="temp-input">Creativity (Temperature): <span id="temp-val">0.85</span></label>
+                        <input id="temp-input" type="range" min="0.4" max="1.5" step="0.05" value="0.85">
+                    </div>
+
+                    <div class="field">
+                        <label for="bpm-input">Tempo (BPM): <span id="bpm-val">112</span></label>
+                        <input id="bpm-input" type="range" min="70" max="160" step="2" value="112">
+                    </div>
+                </div>
+
+                <button id="generate-btn" class="primary-btn" type="button">Generate New Music</button>
+
+                <div id="status-message" class="status-message" role="status" aria-live="polite"></div>
+
+                <div id="player-section" class="player-section hidden">
+                    <h3>Listen &amp; Export</h3>
+                    <audio id="audio-player" controls preload="metadata"></audio>
+                    <div class="download-row">
+                        <a id="download-midi" class="outline-btn" download>Download MIDI (.mid)</a>
+                        <a id="download-wav" class="outline-btn" download>Download Audio (.wav)</a>
+                    </div>
+                    <h3>Generated Note Sequence</h3>
+                    <div id="note-tokens" class="note-tokens"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
